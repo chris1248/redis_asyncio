@@ -1,7 +1,7 @@
 import sys
 import time
 
-from concerto_ci import Context, Pipeline, Push, Target
+from concerto_ci import Context, Manual, Pipeline, Push, Target
 
 # test_asyncio.py connects to 127.0.0.1:6379, so the Redis server is published on that port.
 REDIS_CONTAINER = "concerto-redis-asyncio-tests"
@@ -10,7 +10,8 @@ REDIS_IMAGE = "redis:7"
 
 class UnitTests(Target):
     triggers = [
-        Push(branches=["master", "release/*", "cpj/build/*"])
+        Push(branches=["master", "release/*", "cpj/build/*"]),
+        Manual(),
     ]
     runner_tags = ["docker"]
     environment = {"CONFIGURATION": "Debug"}
