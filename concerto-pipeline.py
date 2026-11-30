@@ -1,4 +1,3 @@
-import sys
 import time
 
 from concerto_ci import Context, Manual, Pipeline, Push, Target
@@ -27,8 +26,8 @@ class UnitTests(Target):
         raise RuntimeError("Redis didn't answer within 30 seconds.")
 
     def execute(self, ctx: Context) -> None:
-        # The virtual environment's Python, which has redis and pytest from requirements.txt.
-        ctx.run([sys.executable, "-m", "pytest", "-v", "-s", "-p", "no:cacheprovider", "test_asyncio.py"])
+        # pytest comes from requirements.txt.
+        ctx.pytest(["-v", "-s", "-p", "no:cacheprovider"])
 
     def teardown(self, ctx: Context) -> None:
         ctx.run(["docker", "rm", "-f", REDIS_CONTAINER], check=False)
