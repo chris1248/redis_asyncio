@@ -9,8 +9,7 @@ REDIS_IMAGE = "redis:7"
 
 class UnitTests(Target):
     triggers = [
-        Push(branches=["master", "release/*", "cpj/build/*"]),
-        Manual(),
+        Push(branches=["master", "release/*", "cpj/build/*"])
     ]
     runner_tags = ["docker"]
     environment = {"CONFIGURATION": "Debug"}
