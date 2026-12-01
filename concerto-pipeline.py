@@ -7,11 +7,46 @@ REDIS_CONTAINER = "concerto-redis-asyncio-tests"
 REDIS_IMAGE = "redis:7"
 
 
-class UnitTests(Target):
+class RedisTests(Target):
+    """The same tests, in a container instead of directly on the runner.
+
+    No official image has both Python and Redis, so the target runs in the official Python image
+    and setup installs redis-server into the container. Redis runs in the container itself, on
+    127.0.0.1:6379 where test_asyncio.py looks for it, and goes away with the container.
+    """
+
     triggers = [
         Push(branches=["master", "release/*", "cpj/build/*"])
     ]
     runner_tags = ["docker"]
+    image = "python:3.13-slim"
+    environment = {"CONFIGURATION": "Debug", "DEBIAN_FRONTEND": "noninteractive"}
+
+    def setup(self, ctx: Context) -> None:
+        ctx.run(["apt-get", "update", "-qq"])
+        ctx.run(["apt-get", "install", "-y", "-qq", "--no-install-recommends", "redis-server"])
+        # --save "" keeps Redis from writing a dump.rdb into the checkout.
+        ctx.run(["redis-server", "--daemonize", "yes", "--bind", "127.0.0.1", "--port", "6379", "--save", ""])
+        for _ in range(30):
+            if ctx.run(["redis-cli", "ping"], check=False) == 0:
+                return
+            time.sleep(1)
+        raise RuntimeError("Redis didn't answer within 30 seconds.")
+
+    def execute(self, ctx: Context) -> None:
+        # pytest comes from requirements.txt.
+        ctx.pytest(["-v", "-s", "-p", "no:cacheprovider"])
+
+    def teardown(self, ctx: Context) -> None:
+        # Removing the container stops Redis too; this only ends it cleanly first.
+        ctx.run(["redis-cli", "shutdown", "nosave"], check=False)
+
+
+class UnitTests(Target):
+    triggers = [
+        Push(branches=["master", "release/*", "cpj/build/*"])
+    ]
+    runner_tags = ["x86", "local", "dev"]
     environment = {"CONFIGURATION": "Debug"}
 
     def setup(self, ctx: Context) -> None:
@@ -34,4 +69,4 @@ class UnitTests(Target):
 
 class MyPipeline(Pipeline):
     requirements_file = "requirements.txt"
-    targets = [UnitTests]
+    targets = [RedisTests, UnitTests]
