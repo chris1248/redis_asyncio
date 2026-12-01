@@ -66,7 +66,25 @@ class UnitTests(Target):
     def teardown(self, ctx: Context) -> None:
         ctx.run(["docker", "rm", "-f", REDIS_CONTAINER], check=False)
 
+class LoopDemonstration(Target):
+    triggers = [
+        Push(branches=["master", "release/*", "cpj/build/*"])
+    ]
+    runner_tags = ["x86", "local", "dev"]
+    environment = {"CONFIGURATION": "Debug"}
+
+    def setup(self, ctx: Context) -> None:
+        print("Setup done")
+
+    def execute(self, ctx: Context) -> None:
+        for i in range(20):
+            print(f"Loop iteration {i}")
+            time.sleep(1)
+
+    def teardown(self, ctx: Context) -> None:
+        print("Teardown done")
+
 
 class MyPipeline(Pipeline):
     requirements_file = "requirements.txt"
-    targets = [RedisTests, UnitTests]
+    targets = [RedisTests, UnitTests, LoopDemonstration]
