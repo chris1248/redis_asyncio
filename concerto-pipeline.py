@@ -84,7 +84,17 @@ class LoopDemonstration(Target):
     def teardown(self, ctx: Context) -> None:
         print("Teardown done")
 
+class BadMathResult(Target):
+    triggers = [
+        Push(branches=["master", "release/*", "cpj/build/*"])
+    ]
+    runner_tags = ["x86", "local", "dev"]
+
+    def execute(self, ctx: Context) -> None:
+        value = 4 / 0
+        print(f"Value is {value}")
+
 
 class MyPipeline(Pipeline):
     requirements_file = "requirements.txt"
-    targets = [RedisTests, UnitTests, LoopDemonstration]
+    targets = [RedisTests, UnitTests, LoopDemonstration, BadMathResult]
