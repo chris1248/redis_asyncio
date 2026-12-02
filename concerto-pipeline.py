@@ -94,7 +94,17 @@ class BadMathResult(Target):
         value = 4 / 1
         print(f"Value is {value}")
 
+class FastAPI(Target):
+    triggers = [
+        Push(branches=["master", "release/*", "cpj/build/*"])
+    ]
+    requirements_file = "requirements_web.txt"
+    runner_tags = ["x86", "local", "dev"]
+
+    def execute(self, ctx: Context) -> None:
+        print("FastAPI requirements file was installed")
+
 
 class MyPipeline(Pipeline):
     requirements_file = "requirements.txt"
-    targets = [RedisTests, UnitTests, LoopDemonstration, BadMathResult]
+    targets = [RedisTests, UnitTests, LoopDemonstration, BadMathResult, FastAPI]
