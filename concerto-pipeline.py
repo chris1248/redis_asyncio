@@ -35,7 +35,7 @@ class RedisTests(Target):
 
     def execute(self, ctx: Context) -> None:
         # pytest comes from requirements.txt.
-        ctx.pytest(["-v", "-s", "-p", "no:cacheprovider"])
+        ctx.pytest(["-v", "-s", "-p", "no:cacheprovider"], "test_asyncio.py")
 
     def teardown(self, ctx: Context) -> None:
         # Removing the container stops Redis too; this only ends it cleanly first.
@@ -61,7 +61,7 @@ class UnitTests(Target):
 
     def execute(self, ctx: Context) -> None:
         # pytest comes from requirements.txt.
-        ctx.pytest(["-v", "-s", "-p", "no:cacheprovider"])
+        ctx.pytest(["-v", "-s", "-p", "no:cacheprovider"], "test_asyncio.py")
 
     def teardown(self, ctx: Context) -> None:
         ctx.run(["docker", "rm", "-f", REDIS_CONTAINER], check=False)
@@ -102,7 +102,7 @@ class FastAPI(Target):
     runner_tags = ["x86", "local", "dev"]
 
     def execute(self, ctx: Context) -> None:
-        print("FastAPI requirements file was installed")
+        ctx.pytest(["-v", "-p", "no:cacheprovider", "test_web_app.py"])
 
 
 class MyPipeline(Pipeline):
