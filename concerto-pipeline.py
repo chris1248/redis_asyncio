@@ -91,7 +91,7 @@ class BadMathResult(Target):
     runner_tags = ["x86", "local", "dev"]
 
     def execute(self, ctx: Context) -> None:
-        value = 4 / 0
+        value = 4 / 1
         print(f"Value is {value}")
 
 
